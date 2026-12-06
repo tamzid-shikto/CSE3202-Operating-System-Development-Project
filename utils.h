@@ -1,0 +1,1 @@
+int parseint(char *num_string);

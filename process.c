@@ -164,7 +164,7 @@ void userret(void)
     for (;;);
 }
 
-int create_process(void *func, uint32_t stack_size, uint32_t heap_size, char *name, int priority)
+int create_process(void *func, uint32_t stack_size, uint32_t heap_size, char *name, int priority, char *arg)
 {
     uint32_t im = irq_save();
     int pid;
@@ -172,6 +172,12 @@ int create_process(void *func, uint32_t stack_size, uint32_t heap_size, char *na
     int i;
 
     if (priority <= 0 || priority > MAXPRIO) {
+        irq_restore(im);
+        return SYSERR;
+    }
+
+    /* the arg string is copied into the process heap, so it must fit */
+    if (arg != NULL && strlen(arg) + 1 > heap_size) {
         irq_restore(im);
         return SYSERR;
     }
@@ -201,12 +207,19 @@ int create_process(void *func, uint32_t stack_size, uint32_t heap_size, char *na
     process_table[pid].msg = 0;
     process_table[pid].has_msg = FALSE;
 
-    *--sp = (uint32_t)userret;
-    *--sp = (uint32_t)func;
-    *--sp = 0;
-    *--sp = 0x202;
+    /* copy the string into the process's own heap (the shell reuses its buffer) */
+    if (arg != NULL) {
+        strcpy((char *)process_table[pid].heap, arg);
+        arg = (char *)process_table[pid].heap;
+    }
+
+    *--sp = (uint32_t)arg;        /* argument: func(arg) reads it at 4(%esp) */
+    *--sp = (uint32_t)userret;    /* func's return address */
+    *--sp = (uint32_t)func;       /* ctxsw's "ret" jumps here */
+    *--sp = 0;                    /* ebp */
+    *--sp = 0x202;                /* eflags (IF=1) */
     for (i = 0; i < 8; i++)
-        *--sp = 0;
+        *--sp = 0;                /* popal registers */
 
     process_table[pid].stkptr = (char *)sp;
     process_table[pid].state = PR_STATE_READY;

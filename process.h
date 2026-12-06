@@ -64,7 +64,7 @@ int  ready_first_pid(void);
 int  ready_first_priority(void);
 
 void process_init(void);
-int  create_process(void *func, uint32_t stack_size, uint32_t heap_size, char *name, int priority);
+int create_process(void *func, uint32_t stack_size, uint32_t heap_size, char *name, int priority, char *arg);
 int  kill(int pid);
 int  exit_process();
 int  ready(int pid);

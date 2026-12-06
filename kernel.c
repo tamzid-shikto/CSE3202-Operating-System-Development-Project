@@ -3,70 +3,31 @@
 #include "scheduler.h"
 #include "process.h"
 #include "memory.h"
-#include <string.h>
+#include "string.h"
+#include "apps.h"
 
 #define MAX_INPUT 128
 
-char *str(int n) {
-    static char s[12];
-    int i = 11, neg = n < 0;
-
-    if (neg) n = -n;
-    do { s[--i] = '0' + n % 10; } while (n /= 10);
-    if (neg) s[--i] = '-';
-
-    return s + i;
+void run_app(void *app, char* name, int priority, char *arg){
+    create_process(app, 1024, 1024, name, priority, arg);
 }
 
-void ps(){
-    serial_puts("Process List \n");
-    for (int i = 0; i < NPROC; i++) {
-        if (process_table[i].state != PR_STATE_FREE) {
-            if (i >= 10) serial_putc('0' + i / 10);
-            serial_putc('0' + i % 10);
-            serial_puts("  ");
-            serial_puts(process_table[i].name);
-            serial_puts("\n");
-        }
-    }
+static void try_exec(char* cmd_string){
+    char *cmd = argv(cmd_string, 0);
+    
+    if(strcmp(cmd, "ps") == 0)                  run_app(&ps, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "kill") == 0)           run_app(&kill_app, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "echo") == 0)           run_app(&echo, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "memory_stat") == 0)    run_app(&memory_stat, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "receiver_bg") == 0)    run_app(&receiver_bg, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "sender") == 0)         run_app(&sender, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "live_counter") == 0)   run_app(&live_counter, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "quantum") == 0)        run_app(&quantum_app, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "counter_start") == 0)  run_app(&counter_start, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "counter_print") == 0)  run_app(&counter_print, cmd, 100, cmd_string);
+    else if(strcmp(cmd, "counter_exit") == 0)   run_app(&counter_exit, cmd, 100, cmd_string);
 
-    exit_process();
-}
-
-volatile int count = 0;
-volatile int counter_pid = 0;
-void counter_start(){
-    count = 0;
-    counter_pid = getpid();
-    while(1){
-        count++;
-        for(int i=0; i<50000; i++);
-    }
-}
-void counter_print(){
-    serial_puts("Count: ");
-    serial_puts(str(count));
-    serial_puts("\n");
-    exit_process();
-}
-void counter_exit(){
-    kill(counter_pid);
-    exit_process();
-}
-
-static void try_exec(char* cmd){
-    if(strcmp(cmd, "ps") == 0){
-        create_process(&ps, 1024, 1024, "ps", 100);
-    }
-    if(strcmp(cmd, "counter_start") == 0){
-        create_process(&counter_start, 1024, 1024, "counter_start", 100);
-    }
-    if(strcmp(cmd, "counter_print") == 0){
-        create_process(&counter_print, 1024, 1024, "counter_print", 100);
-    }
-    if(strcmp(cmd, "counter_exit") == 0){
-        create_process(&counter_exit, 1024, 1024, "counter_exit", 100);
-    }
+    else serial_puts("Command not found! \n");
 }
 
 static void shell_process(void) {
@@ -108,7 +69,8 @@ void kmain(void) {
     memory_init();
     process_init();
 
-    create_process(&shell_process, 1024 * 16, 1024 * 16, "shell", 25);
+    create_process(&shell_process, 1024 * 16, 1024 * 16, "shell", 25, NULL);
+    run_app(&counter_start, "counter_start", 100, NULL);
 
     scheduler_init();
     yield();

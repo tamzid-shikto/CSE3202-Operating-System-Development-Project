@@ -10,7 +10,7 @@ CFLAGS = -m32 -ffreestanding -O2 -Wall -Wextra -nostdinc \
 ASFLAGS = --32
 LDFLAGS = -m elf_i386
 
-OBJS = boot.o kernel.o serial.o string.o timer_asm.o ctxsw.o scheduler.o memory.o process.o
+OBJS = boot.o kernel.o serial.o string.o timer_asm.o ctxsw.o scheduler.o memory.o process.o apps.o utils.o
 
 kernel.elf: $(OBJS)
 	$(LD) $(LDFLAGS) -T link.ld -o $@ $^
