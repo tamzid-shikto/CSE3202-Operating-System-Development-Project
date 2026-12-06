@@ -5,6 +5,7 @@
 struct defer Defer;
 int quantum = QUANTUM;
 volatile int preempt = QUANTUM;
+volatile int scheduler_started = FALSE;
 static volatile int age_tick_counter = 0;
 
 void scheduler_init(void)
@@ -13,6 +14,7 @@ void scheduler_init(void)
     Defer.attempt = FALSE;
     preempt = quantum;
     age_tick_counter = 0;
+    scheduler_started = TRUE;
     timer_init();
 }
 
@@ -87,7 +89,7 @@ void timer_tick(void)
         age_processes();
     }
 
-    if (--preempt <= 0 || woke_any) {
+    if (--preempt <= 0 || (woke_any && ready_first_priority() > process_table[current_pid].priority)) {
         preempt = quantum;
         resched();
     }
