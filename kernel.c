@@ -15,17 +15,17 @@ void run_app(void *app, char* name, int priority, char *arg){
 static void try_exec(char* cmd_string){
     char *cmd = argv(cmd_string, 0);
     
-    if(strcmp(cmd, "ps") == 0)                  run_app(&ps, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "kill") == 0)           run_app(&kill_app, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "echo") == 0)           run_app(&echo, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "memory_stat") == 0)    run_app(&memory_stat, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "receiver_bg") == 0)    run_app(&receiver_bg, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "sender") == 0)         run_app(&sender, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "live_counter") == 0)   run_app(&live_counter, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "quantum") == 0)        run_app(&quantum_app, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "counter_start") == 0)  run_app(&counter_start, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "counter_print") == 0)  run_app(&counter_print, cmd, 100, cmd_string);
-    else if(strcmp(cmd, "counter_exit") == 0)   run_app(&counter_exit, cmd, 100, cmd_string);
+    if(strcmp(cmd, "ps") == 0)                  run_app(&ps, cmd, 90, cmd_string);
+    else if(strcmp(cmd, "kill") == 0)           run_app(&kill_app, cmd, 90, cmd_string);
+    else if(strcmp(cmd, "echo") == 0)           run_app(&echo, cmd, 90, cmd_string);
+    else if(strcmp(cmd, "memory_stat") == 0)    run_app(&memory_stat, cmd, 90, cmd_string);
+    else if(strcmp(cmd, "receiver_bg") == 0)    run_app(&receiver_bg, cmd, 30, cmd_string);
+    else if(strcmp(cmd, "sender") == 0)         run_app(&sender, cmd, 90, cmd_string);
+    else if(strcmp(cmd, "live_counter") == 0)   run_app(&live_counter, cmd, 40, cmd_string);
+    else if(strcmp(cmd, "quantum") == 0)        run_app(&quantum_app, cmd, 90, cmd_string);
+    else if(strcmp(cmd, "counter_start") == 0)  run_app(&counter_start, cmd, 30, cmd_string);
+    else if(strcmp(cmd, "counter_print") == 0)  run_app(&counter_print, cmd, 90, cmd_string);
+    else if(strcmp(cmd, "counter_exit") == 0)   run_app(&counter_exit, cmd, 90, cmd_string);
 
     else serial_puts("Command not found! \n");
 }
@@ -37,7 +37,7 @@ static void shell_process(void) {
 
     while (1) {
         if (!serial_available()) {
-            yield();
+            sleep_ticks(20);
             continue;
         }
 
@@ -69,8 +69,8 @@ void kmain(void) {
     memory_init();
     process_init();
 
-    create_process(&shell_process, 1024 * 16, 1024 * 16, "shell", 25, NULL);
-    run_app(&counter_start, "counter_start", 100, NULL);
+    create_process(&shell_process, 1024 * 16, 1024 * 16, "shell", 75, NULL);
+    run_app(&counter_start, "counter_start", 30, NULL);
 
     scheduler_init();
     yield();

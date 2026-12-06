@@ -2,9 +2,9 @@
 #define SCHEDULER_H
 #include "types.h"
 
-#define QUANTUM       1000
-#define AGE_INTERVAL  25
-#define AGE_INCREMENT 1
+#define QUANTUM       50
+#define AGE_INTERVAL  5
+#define AGE_INCREMENT 2
 
 #define DEFER_START   1
 #define DEFER_STOP    2
@@ -17,6 +17,7 @@ struct defer {
 extern struct defer Defer;
 extern int quantum;
 extern volatile int preempt;
+extern volatile int scheduler_started;
 
 void scheduler_init(void);
 void timer_init(void);

@@ -225,6 +225,10 @@ int create_process(void *func, uint32_t stack_size, uint32_t heap_size, char *na
     process_table[pid].state = PR_STATE_READY;
     ready_enqueue(pid, priority);
 
+    if (scheduler_started && priority > process_table[current_pid].priority) {
+        resched();
+    }
+
     irq_restore(im);
     return pid;
 }
@@ -270,6 +274,7 @@ int suspend(int pid)
         ready_remove(pid);
         prptr->state = PR_STATE_SUSP;
     } else {
+        prptr->priority = prptr->base_priority;
         prptr->state = PR_STATE_SUSP;
         resched();
     }
@@ -395,6 +400,7 @@ void sleep_ticks(int ticks)
     uint32_t im = irq_save();
 
     if (ticks > 0 && current_pid != NULLPROC) {
+        process_table[current_pid].priority = process_table[current_pid].base_priority;
         process_table[current_pid].sleep_ticks = ticks;
         process_table[current_pid].state = PR_STATE_SLEEP;
         resched();
